@@ -269,9 +269,32 @@ def compute_lane_signal(coords, frame_w, camera_center_offset_px, lane_width_m, 
     }
 
 
+def build_lane_band_polygon(left, right):
+    """Poligono cerrado (izq de arriba->abajo, luego der de abajo->arriba) para
+    rellenar visualmente el carril entre las dos lineas. Solo usa los `y` donde
+    AMBAS lineas tienen un punto real (mismo indice de row_anchor) -- no
+    extrapola, asi que en frames de fallback (una sola linea) no se dibuja
+    banda, solo la linea detectada."""
+    left_by_y = {p[1]: p[0] for p in left}
+    right_by_y = {p[1]: p[0] for p in right}
+    common_y = sorted(set(left_by_y) & set(right_by_y))
+    if len(common_y) < 2:
+        return None
+    left_pts = [(left_by_y[y], y) for y in common_y]
+    right_pts = [(right_by_y[y], y) for y in reversed(common_y)]
+    return np.array(left_pts + right_pts, dtype=np.int32)
+
+
 def draw_overlay(frame, coords, signal, frame_w):
     vis = frame.copy()
     colors = {0: (255, 0, 0), 1: (0, 255, 0), 2: (0, 255, 255), 3: (255, 0, 255)}
+
+    band = build_lane_band_polygon(coords.get(1, []), coords.get(2, []))
+    if band is not None:
+        overlay = vis.copy()
+        cv2.fillPoly(overlay, [band], (0, 200, 0))
+        vis = cv2.addWeighted(overlay, 0.35, vis, 0.65, 0)
+
     for lane_idx, pts in coords.items():
         for p in pts:
             cv2.circle(vis, p, 4, colors[lane_idx], -1)
