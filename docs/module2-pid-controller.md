@@ -152,6 +152,17 @@ razonable (0% saturacion, respuesta proporcional), pero hay que revalidarlas
 cuando exista video con la geometria de camara final montada en el chasis —
 mismo argumento que en la seccion 3.
 
+## 5b. Bug de signo en `heading_deg` (encontrado durante el demo, corregido)
+
+Al armar `demo_driving_instructions.py` se detecto que la instruccion de manejo
+(GIRA IZQUIERDA/DERECHA) salia invertida la mayoria de las veces. Causa: signo
+incorrecto en `_fit_heading()` de `extract_lane_error.py` (modulo 1) — ver el
+detalle completo y la correccion en `docs/module1-lane-detection.md`, seccion
+"Convencion de signos". Las estadisticas de esta seccion (saturacion, jitter,
+ganancias recomendadas) siguen siendo validas sin cambios (son funciones de
+`abs(heading_deg)` o simetricas ante un cambio de signo global) — solo estaba
+mal la direccion real de la instruccion, ya corregida.
+
 ## 6. Siguientes pasos (modulo 2)
 
 - [x] Retunear ganancias con `tune_pid_gains.py` sobre la senal real — nuevas

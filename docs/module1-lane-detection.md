@@ -170,6 +170,20 @@ sobre nuestro propio video (o un stream MJPEG/RTSP del celular por WiFi) se escr
 - `heading_deg > 0` → el carril, de lejos hacia cerca, se inclina hacia la
   **derecha**.
 
+**Bug encontrado y corregido (2026-07-21):** `_fit_heading()` calculaba
+`atan(m)` directo (m=dx/dy de los puntos, ordenados de lejos a cerca), pero eso
+da el signo CONTRARIO a esta convencion — con `m>0`, el carril en realidad se
+curva hacia la **izquierda** (visto desde el vehiculo hacia adelante), no hacia
+la derecha. Como el error lateral si tenia el signo correcto, y
+`PIDController` combina ambos terminos asumiendo la misma convencion, el
+heading invertido hacia que el demo (modulo 2) diera vuelta al lado contrario
+la mayoria del tiempo una vez que `Kp_angle` empezo a dominar sobre
+`Kp_lateral`. Se corrigio negando el resultado (`return -math.degrees(...)`).
+Esto NO cambia ninguna de las estadisticas de `docs/module2-pid-controller.md`
+(saturacion, jitter, etc. son todas funciones de `abs(heading_deg)` o simetricas
+ante un cambio de signo global) — solo corrige la direccion real de la
+instruccion.
+
 ### Uso
 
 ```powershell

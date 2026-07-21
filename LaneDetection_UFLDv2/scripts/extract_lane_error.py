@@ -182,6 +182,13 @@ class WidthCalibrator:
 
 
 def _fit_heading(points):
+    """Puntos ordenados de lejos (y chica) a cerca (y grande, cerca del vehiculo).
+    m=dx/dy: si m>0, el punto cercano esta mas a la derecha que el lejano, es
+    decir siguiendo la linea desde el vehiculo HACIA ADELANTE (de cerca a lejos)
+    x DISMINUYE -> el carril se curva hacia la IZQUIERDA. Por eso se niega
+    atan(m): para que heading_deg > 0 signifique "se curva a la derecha",
+    consistente con la convencion de lateral_error_px (ver docstring del modulo)
+    y con como PIDController combina ambos terminos con el mismo signo."""
     if len(points) < 2:
         return None
     ys = np.array([p[1] for p in points], dtype=np.float64)
@@ -189,7 +196,7 @@ def _fit_heading(points):
     if np.ptp(ys) <= 1e-3:
         return None
     m, _b = np.polyfit(ys, xs, 1)
-    return math.degrees(math.atan(m))
+    return -math.degrees(math.atan(m))
 
 
 def compute_lane_signal(coords, frame_w, camera_center_offset_px, lane_width_m, calibrator=None):
