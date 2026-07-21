@@ -1,0 +1,30 @@
+# Pesos preentrenados y checkpoints (se descargan aparte, ver docs/module1-lane-detection.md)
+LaneDetection_UFLDv2/weights/
+*.pth
+*.onnx
+*.engine
+
+# Videos de prueba y salidas generadas (pueden pesar mucho, no van al repo)
+LaneDetection_UFLDv2/test_videos/
+LaneDetection_UFLDv2/outputs/
+*.avi
+*.mp4
+!**/example.mp4
+
+# Frames extraidos e imagenes del dataset propio (pesan mucho; las anotaciones
+# .json SI se versionan, son texto y son el trabajo manual valioso)
+LaneDetection_UFLDv2/dataset/images/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Entornos
+.venv/
+env/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
